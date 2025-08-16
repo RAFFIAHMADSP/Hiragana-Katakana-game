@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Huruf Jepang</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            max-width: 600px;
+            margin: 30px auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .kana-display {
+            font-size: 120px;
+            text-align: center;
+            margin: 20px 0;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .option-btn {
+            margin: 5px;
+            white-space: nowrap;
+        }
+        .progress {
+            height: 10px;
+            margin-bottom: 20px;
+        }
+        .feedback {
+            text-align: center;
+            min-height: 30px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .correct {
+            color: #28a745;
+        }
+        .incorrect {
+            color: #dc3545;
+        }
+        .score-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .score-box {
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .correct-score {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .wrong-score {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .home-btn {
+            margin-top: 15px;
+        }
+        .choice-btn {
+            height: 100px;
+            font-size: 1.5rem;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Halaman Pilihan -->
+        <div id="home-page" class="card">
+            <div class="card-header bg-primary text-white">
+                <h1 class="text-center">Belajar Huruf Jepang</h1>
+            </div>
+            <div class="card-body text-center">
+                <h3 class="mb-4">Pilih Jenis Huruf:</h3>
+                <button id="hiragana-btn" class="btn btn-success choice-btn w-100">
+                    Belajar Hiragana
+                </button>
+                <button id="katakana-btn" class="btn btn-info choice-btn w-100">
+                    Belajar Katakana
+                </button>
+            </div>
+        </div>
+
+        <!-- Halaman Game (Awalnya tersembunyi) -->
+        <div id="game-page" class="card" style="display: none;">
+            <div class="card-header bg-primary text-white">
+                <h1 id="game-title" class="text-center"></h1>
+            </div>
+            <div class="card-body">
+                <div class="score-container">
+                    <div class="score-box correct-score">
+                        <div>Benar</div>
+                        <div id="correct-score">0</div>
+                    </div>
+                    <div class="score-box wrong-score">
+                        <div>Salah</div>
+                        <div id="wrong-score">0</div>
+                    </div>
+                </div>
+                
+                <div class="progress">
+                    <div id="progress-bar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                </div>
+                
+                <div id="kana-display" class="kana-display bg-light rounded"></div>
+                
+                <div id="feedback" class="feedback"></div>
+                
+                <div id="options-container" class="d-flex flex-wrap justify-content-center">
+                    <!-- Opsi jawaban akan diisi oleh JavaScript -->
+                </div>
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button id="next-btn" class="btn btn-primary" disabled>Lanjut</button>
+                    <button id="home-btn" class="btn btn-secondary home-btn">Kembali ke Menu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Daftar huruf Hiragana dan romajinya
+        const hiraganaList = [
+            { char: 'あ', romaji: 'a' }, { char: 'い', romaji: 'i' }, { char: 'う', romaji: 'u' }, 
+            { char: 'え', romaji: 'e' }, { char: 'お', romaji: 'o' }, { char: 'か', romaji: 'ka' }, 
+            { char: 'き', romaji: 'ki' }, { char: 'く', romaji: 'ku' }, { char: 'け', romaji: 'ke' }, 
+            { char: 'こ', romaji: 'ko' }, { char: 'さ', romaji: 'sa' }, { char: 'し', romaji: 'shi' }, 
+            { char: 'す', romaji: 'su' }, { char: 'せ', romaji: 'se' }, { char: 'そ', romaji: 'so' }, 
+            { char: 'た', romaji: 'ta' }, { char: 'ち', romaji: 'chi' }, { char: 'つ', romaji: 'tsu' }, 
+            { char: 'て', romaji: 'te' }, { char: 'と', romaji: 'to' }, { char: 'な', romaji: 'na' }, 
+            { char: 'に', romaji: 'ni' }, { char: 'ぬ', romaji: 'nu' }, { char: 'ね', romaji: 'ne' }, 
+            { char: 'の', romaji: 'no' }, { char: 'は', romaji: 'ha' }, { char: 'ひ', romaji: 'hi' }, 
+            { char: 'ふ', romaji: 'fu' }, { char: 'へ', romaji: 'he' }, { char: 'ほ', romaji: 'ho' }, 
+            { char: 'ま', romaji: 'ma' }, { char: 'み', romaji: 'mi' }, { char: 'む', romaji: 'mu' }, 
+            { char: 'め', romaji: 'me' }, { char: 'も', romaji: 'mo' }, { char: 'や', romaji: 'ya' }, 
+            { char: 'ゆ', romaji: 'yu' }, { char: 'よ', romaji: 'yo' }, { char: 'ら', romaji: 'ra' }, 
+            { char: 'り', romaji: 'ri' }, { char: 'る', romaji: 'ru' }, { char: 'れ', romaji: 're' }, 
+            { char: 'ろ', romaji: 'ro' }, { char: 'わ', romaji: 'wa' }, { char: 'を', romaji: 'wo' }, 
+            { char: 'ん', romaji: 'n' }
+        ];
+
+        // Daftar huruf Katakana dan romajinya
+        const katakanaList = [
+            { char: 'ア', romaji: 'a' }, { char: 'イ', romaji: 'i' }, { char: 'ウ', romaji: 'u' }, 
+            { char: 'エ', romaji: 'e' }, { char: 'オ', romaji: 'o' }, { char: 'カ', romaji: 'ka' }, 
+            { char: 'キ', romaji: 'ki' }, { char: 'ク', romaji: 'ku' }, { char: 'ケ', romaji: 'ke' }, 
+            { char: 'コ', romaji: 'ko' }, { char: 'サ', romaji: 'sa' }, { char: 'シ', romaji: 'shi' }, 
+            { char: 'ス', romaji: 'su' }, { char: 'セ', romaji: 'se' }, { char: 'ソ', romaji: 'so' }, 
+            { char: 'タ', romaji: 'ta' }, { char: 'チ', romaji: 'chi' }, { char: 'ツ', romaji: 'tsu' }, 
+            { char: 'テ', romaji: 'te' }, { char: 'ト', romaji: 'to' }, { char: 'ナ', romaji: 'na' }, 
+            { char: 'ニ', romaji: 'ni' }, { char: 'ヌ', romaji: 'nu' }, { char: 'ネ', romaji: 'ne' }, 
+            { char: 'ノ', romaji: 'no' }, { char: 'ハ', romaji: 'ha' }, { char: 'ヒ', romaji: 'hi' }, 
+            { char: 'フ', romaji: 'fu' }, { char: 'ヘ', romaji: 'he' }, { char: 'ホ', romaji: 'ho' }, 
+            { char: 'マ', romaji: 'ma' }, { char: 'ミ', romaji: 'mi' }, { char: 'ム', romaji: 'mu' }, 
+            { char: 'メ', romaji: 'me' }, { char: 'モ', romaji: 'mo' }, { char: 'ヤ', romaji: 'ya' }, 
+            { char: 'ユ', romaji: 'yu' }, { char: 'ヨ', romaji: 'yo' }, { char: 'ラ', romaji: 'ra' }, 
+            { char: 'リ', romaji: 'ri' }, { char: 'ル', romaji: 'ru' }, { char: 'レ', romaji: 're' }, 
+            { char: 'ロ', romaji: 'ro' }, { char: 'ワ', romaji: 'wa' }, { char: 'ヲ', romaji: 'wo' }, 
+            { char: 'ン', romaji: 'n' }
+        ];
+
+        // Variabel game state
+        let currentList = [];
+        let remainingKana = [];
+        let currentKana = null;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let totalQuestions = 0;
+        let answeredQuestions = 0;
+        let currentMode = '';
+
+        // Elemen DOM
+        const homePage = document.getElementById('home-page');
+        const gamePage = document.getElementById('game-page');
+        const gameTitle = document.getElementById('game-title');
+        const kanaDisplay = document.getElementById('kana-display');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackElement = document.getElementById('feedback');
+        const nextButton = document.getElementById('next-btn');
+        const homeButton = document.getElementById('home-btn');
+        const hiraganaButton = document.getElementById('hiragana-btn');
+        const katakanaButton = document.getElementById('katakana-btn');
+        const correctScoreElement = document.getElementById('correct-score');
+        const wrongScoreElement = document.getElementById('wrong-score');
+        const progressBar = document.getElementById('progress-bar');
+
+        // Fungsi untuk memulai game
+        function startGame(mode) {
+            currentMode = mode;
+            
+            if (mode === 'hiragana') {
+                currentList = [...hiraganaList];
+                gameTitle.textContent = 'Belajar Hiragana';
+            } else {
+                currentList = [...katakanaList];
+                gameTitle.textContent = 'Belajar Katakana';
+            }
+            
+            remainingKana = [...currentList];
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            totalQuestions = currentList.length;
+            answeredQuestions = 0;
+            
+            correctScoreElement.textContent = '0';
+            wrongScoreElement.textContent = '0';
+            progressBar.style.width = '0%';
+            
+            homePage.style.display = 'none';
+            gamePage.style.display = 'block';
+            
+            displayNewQuestion();
+        }
+
+        // Fungsi untuk memilih huruf acak
+        function getRandomKana() {
+            if (remainingKana.length === 0) {
+                return null;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * remainingKana.length);
+            return remainingKana[randomIndex];
+        }
+
+        // Fungsi untuk mendapatkan opsi jawaban acak
+        function getRandomOptions(correctRomaji) {
+            const allRomaji = currentList.map(item => item.romaji);
+            const uniqueRomaji = [...new Set(allRomaji)]; // Hapus duplikat
+            
+            // Filter out the correct answer from the pool of wrong answers
+            const wrongAnswers = uniqueRomaji.filter(romaji => romaji !== correctRomaji);
+            
+            // Acak array romaji yang salah
+            const shuffledWrongAnswers = [...wrongAnswers].sort(() => 0.5 - Math.random());
+            
+            // Ambil 3 opsi salah
+            const selectedWrongAnswers = shuffledWrongAnswers.slice(0, 3);
+            
+            // Gabungkan dengan jawaban benar
+            let options = [...selectedWrongAnswers, correctRomaji];
+            
+            // Acak lagi posisi jawaban
+            return options.sort(() => 0.5 - Math.random());
+        }
+
+        // Fungsi untuk menampilkan pertanyaan baru
+        function displayNewQuestion() {
+            // Reset state
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'feedback';
+            nextButton.disabled = true;
+            
+            // Dapatkan huruf baru
+            currentKana = getRandomKana();
+            
+            if (!currentKana) {
+                // Game selesai
+                kanaDisplay.textContent = 'Selesai!';
+                optionsContainer.innerHTML = `
+                    <div class="alert alert-success">
+                        Skor akhir: ${correctAnswers} Benar, ${wrongAnswers} Salah
+                    </div>
+                `;
+                nextButton.disabled = true;
+                return;
+            }
+            
+            // Tampilkan huruf
+            kanaDisplay.textContent = currentKana.char;
+            
+            // Dapatkan opsi jawaban
+            const options = getRandomOptions(currentKana.romaji);
+            
+            // Tampilkan opsi
+            optionsContainer.innerHTML = '';
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'btn btn-outline-primary option-btn';
+                button.textContent = option;
+                button.onclick = () => checkAnswer(option);
+                optionsContainer.appendChild(button);
+            });
+            
+            // Update progress bar
+            progressBar.style.width = `${(answeredQuestions / totalQuestions) * 100}%`;
+        }
+
+        // Fungsi untuk memeriksa jawaban
+        function checkAnswer(selectedRomaji) {
+            // Nonaktifkan semua tombol opsi
+            const optionButtons = document.querySelectorAll('.option-btn');
+            optionButtons.forEach(button => {
+                button.disabled = true;
+                if (button.textContent === currentKana.romaji) {
+                    button.classList.remove('btn-outline-primary');
+                    button.classList.add('btn-success');
+                } else if (button.textContent === selectedRomaji && selectedRomaji !== currentKana.romaji) {
+                    button.classList.remove('btn-outline-primary');
+                    button.classList.add('btn-danger');
+                }
+            });
+            
+            // Beri feedback dan update skor
+            if (selectedRomaji === currentKana.romaji) {
+                feedbackElement.textContent = 'Benar!';
+                feedbackElement.className = 'feedback correct';
+                correctAnswers++;
+                correctScoreElement.textContent = correctAnswers;
+            } else {
+                feedbackElement.textContent = `Salah! Jawaban yang benar: ${currentKana.romaji}`;
+                feedbackElement.className = 'feedback incorrect';
+                wrongAnswers++;
+                wrongScoreElement.textContent = wrongAnswers;
+            }
+            
+            // Hapus huruf yang sudah ditampilkan dari array remaining
+            remainingKana = remainingKana.filter(item => item.char !== currentKana.char);
+            answeredQuestions++;
+            
+            // Aktifkan tombol next
+            nextButton.disabled = false;
+        }
+
+        // Event listeners
+        hiraganaButton.addEventListener('click', () => startGame('hiragana'));
+        katakanaButton.addEventListener('click', () => startGame('katakana'));
+        nextButton.addEventListener('click', displayNewQuestion);
+        homeButton.addEventListener('click', () => {
+            gamePage.style.display = 'none';
+            homePage.style.display = 'block';
+        });
+
+        // Inisialisasi
+        homePage.style.display = 'block';
+        gamePage.style.display = 'none';
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
